@@ -17,10 +17,12 @@ const server = net.createServer((socket) => {
 					response = getRoutes[requestObject.path[0]](requestObject) || notFoundResponse(requestObject);
 					break;
 				default:
-					response = `HTTP/1.1 405 Method Not Allowed${CRLF}${CRLF}Method ${requestObject.method} is not allowed.`;
+					response = notFoundResponse(requestObject);
 			}
 			socket.write(response + CRLF);
-		} catch (error) {}
+		} catch (error) {
+			socket.write(`HTTP/1.1 500 Internal Server Error${CRLF}${CRLF}Internal Server Error` + CRLF);
+		}
 	});
 
 	socket.on("close", () => {
