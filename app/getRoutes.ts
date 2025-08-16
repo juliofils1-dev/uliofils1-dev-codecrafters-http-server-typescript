@@ -1,0 +1,25 @@
+import { CRLF, notFoundResponse } from "./constant";
+import type { RouteHandler } from "./type";
+import fs from "fs";
+
+export const getRoutes: Record<string, RouteHandler> = {
+	"": () => `HTTP/1.1 200 OK${CRLF}${CRLF}Welcome to the home page!`,
+	"user-agent": (request) => {
+		const userAgent = request.headers["User-Agent"];
+
+		return `HTTP/1.1 200 OK${CRLF}Content-Type: text/plain${CRLF}Content-Length: ${userAgent.length}${CRLF}${CRLF}${userAgent}`;
+	},
+	echo: (req) => `HTTP/1.1 200 OK${CRLF}Content-Type: text/plain${CRLF}Content-Length: ${req.path.slice(1).join("/").length}${CRLF}${CRLF}${req.path.slice(1).join("/")}`,
+	files: (request) => {
+		const fileName = request.path[1];
+		if (!fileName) return notFoundResponse(request);
+		const [_, absPath] = process.argv.slice(2);
+		const filePath = `${absPath}/${fileName}`;
+		try {
+			const fileContent = fs.readFileSync(filePath);
+			return `HTTP/1.1 200 OK${CRLF}${CRLF}${fileContent}`;
+		} catch (error) {
+			return notFoundResponse(request);
+		}
+	},
+};
