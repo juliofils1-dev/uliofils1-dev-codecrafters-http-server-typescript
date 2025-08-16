@@ -58,9 +58,7 @@ const getRoutes: Record<string, RouteHandler> = {
 		const userAgent = request.headers["User-Agent"];
 		return `HTTP/1.1 200 OK${CRLF}${CRLF}Your User-Agent is: ${userAgent}`;
 	},
-	echo: (request) => {
-		return `HTTP/1.1 200 OK${CRLF}${CRLF}Echo: ${request.body}`;
-	},
+	echo: (req) => `HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: ${req.path.slice(1).join("/").length}${CRLF}${CRLF}${req.path.slice(1).join("/")}`,
 	files: (request) => {
 		const fileName = request.path[1];
 		if (!fileName) return notFoundResponse(request);
