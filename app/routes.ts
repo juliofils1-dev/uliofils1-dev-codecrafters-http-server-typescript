@@ -6,10 +6,18 @@ export const getRoutes: Record<string, RouteHandler> = {
 	"": () => `HTTP/1.1 200 OK${CRLF}${CRLF}Welcome to the home page!`,
 	"user-agent": (request) => {
 		const userAgent = request.headers["User-Agent"];
-
 		return `HTTP/1.1 200 OK${CRLF}Content-Type: text/plain${CRLF}Content-Length: ${userAgent.length}${CRLF}${CRLF}${userAgent}`;
 	},
-	echo: (req) => `HTTP/1.1 200 OK${CRLF}Content-Type: text/plain${CRLF}Content-Length: ${req.path.slice(1).join("/").length}${CRLF}${CRLF}${req.path.slice(1).join("/")}`,
+	echo: (req) => {
+		const echoStr = req.path.slice(1).join("/");
+		const acceptEncoding = req.headers["Accept-Encoding"];
+		let headers = `HTTP/1.1 200 OK${CRLF}Content-Type: text/plain${CRLF}`;
+		if (acceptEncoding && acceptEncoding.includes("gzip")) {
+			headers += `Content-Encoding: gzip${CRLF}`;
+		}
+		headers += `Content-Length: ${echoStr.length}${CRLF}${CRLF}`;
+		return headers + echoStr;
+	},
 	files: (request) => {
 		const fileName = request.path[1];
 		if (!fileName) return notFoundResponse(request);
