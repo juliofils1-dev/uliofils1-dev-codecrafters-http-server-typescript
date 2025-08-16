@@ -17,7 +17,7 @@ export const getRoutes: Record<string, RouteHandler> = {
 		const filePath = `${absPath}/${fileName}`;
 		try {
 			const fileContent = fs.readFileSync(filePath);
-			return `HTTP/1.1 200 OK${CRLF}${CRLF}${fileContent}`;
+			return `HTTP/1.1 200 OK${CRLF}Content-Type: application/octet-stream${CRLF}Content-Length: ${fileContent?.length}${CRLF}${CRLF}${fileContent}`;
 		} catch (error) {
 			return notFoundResponse(request);
 		}
