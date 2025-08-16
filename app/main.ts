@@ -21,7 +21,7 @@ const server = net.createServer((socket) => {
 			}
 			socket.write(response + CRLF);
 		} catch (error) {
-			socket.write(`HTTP/1.1 500 Internal Server Error${CRLF}${CRLF}Internal Server Error` + CRLF);
+			socket.write(notFoundResponse(requestObject) + CRLF);
 		}
 	});
 
