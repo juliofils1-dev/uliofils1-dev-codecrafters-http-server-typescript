@@ -23,3 +23,19 @@ export const getRoutes: Record<string, RouteHandler> = {
 		}
 	},
 };
+
+export const postRoutes: Record<string, RouteHandler> = {
+	echo: (req) => `HTTP/1.1 200 OK${CRLF}Content-Type: text/plain${CRLF}Content-Length: ${req.body.length}${CRLF}${CRLF}${req.body}`,
+	files: (request) => {
+		const fileName = request.path[1];
+		if (!fileName) return notFoundResponse(request);
+		const [_, absPath] = process.argv.slice(2);
+		const filePath = `${absPath}/${fileName}`;
+		try {
+			fs.writeFileSync(filePath, request.body);
+			return `HTTP/1.1 201 Created${CRLF}Content-Type: text/plain${CRLF}Content-Length: ${fileName.length}${CRLF}${CRLF}${fileName}`;
+		} catch (error) {
+			return notFoundResponse(request);
+		}
+	},
+};
