@@ -3,28 +3,39 @@ import { CRLF, notFoundResponse } from "./constant";
 import { getRoutes, postRoutes } from "./routes";
 import type { RequestObject } from "./type";
 
-export const handleRequest = (requestObject: RequestObject, socket: Socket) => {
+export const handleRequest = (requestObject: RequestObject, socket: Socket): boolean => {
 	try {
-		let response: string | { headers: string; body: Buffer };
 		switch (requestObject.method) {
 			case "GET":
-				response = getRoutes[requestObject.path[0]](requestObject) || notFoundResponse(requestObject);
+				const getResponse = getRoutes[requestObject.path[0]](requestObject) || notFoundResponse(requestObject);
+				if (typeof getResponse === "string") {
+					socket.write(getResponse);
+				} else {
+					// Handle gzip response: write headers and body separately
+					socket.write(getResponse.headers);
+					socket.write(getResponse.body);
+				}
 				break;
 			case "POST":
-				response = postRoutes[requestObject.path[0]](requestObject) || notFoundResponse(requestObject);
+				const postResponse = postRoutes[requestObject.path[0]](requestObject) || notFoundResponse(requestObject);
+				if (typeof postResponse === "string") {
+					socket.write(postResponse);
+				} else {
+					// Handle gzip response: write headers and body separately
+					socket.write(postResponse.headers);
+					socket.write(postResponse.body);
+				}
 				break;
 			default:
-				response = notFoundResponse(requestObject);
+				socket.write(notFoundResponse(requestObject));
 		}
 
-		if (typeof response === "string") {
-			socket.write(response + CRLF);
-		} else {
-			// Handle binary response
-			socket.write(response.headers);
-			socket.write(response.body);
-		}
+		// Check if client wants to close the connection
+		const shouldClose = requestObject.headers["Connection"] === "close";
+
+		return shouldClose;
 	} catch (error) {
-		socket.write(notFoundResponse(requestObject) + CRLF);
+		socket.write(notFoundResponse(requestObject));
+		return true; // Close on error
 	}
 };

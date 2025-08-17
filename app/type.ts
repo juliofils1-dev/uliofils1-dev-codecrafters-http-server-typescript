@@ -6,4 +6,4 @@ export type RequestObject = {
 	body: string;
 };
 
-export type RouteHandler = (request: RequestObject) => string | { headers: string; body: Buffer };
+export type RouteHandler = (request: RequestObject) => string | { headers: string; body: Buffer<ArrayBufferLike> };
