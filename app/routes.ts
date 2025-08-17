@@ -13,17 +13,12 @@ export const getRoutes: Record<string, RouteHandler> = {
 		const echoStr = req.path.slice(1).join("/");
 		const acceptEncoding = req.headers["Accept-Encoding"];
 
-		console.log("Echo route called with:", { echoStr, acceptEncoding });
-
 		if (acceptEncoding && acceptEncoding.includes("gzip")) {
-			console.log("Gzip compression requested, compressing:", echoStr);
 			// Compress the response with gzip
 			const compressedData = gzipSync(echoStr);
-			console.log("Compressed data length:", compressedData.length);
 			const headers = `HTTP/1.1 200 OK${CRLF}Content-Type: text/plain${CRLF}Content-Encoding: gzip${CRLF}Content-Length: ${compressedData.length}${CRLF}${CRLF}`;
 			return { headers, body: compressedData };
 		} else {
-			console.log("No gzip requested, returning uncompressed");
 			// Return uncompressed response
 			return `HTTP/1.1 200 OK${CRLF}Content-Type: text/plain${CRLF}Content-Length: ${echoStr.length}${CRLF}${CRLF}${echoStr}`;
 		}
