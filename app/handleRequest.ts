@@ -5,7 +5,7 @@ import type { RequestObject } from "./type";
 
 export const handleRequest = (requestObject: RequestObject, socket: Socket) => {
 	try {
-		let response: string;
+		let response: string | { headers: string; body: Buffer };
 		switch (requestObject.method) {
 			case "GET":
 				response = getRoutes[requestObject.path[0]](requestObject) || notFoundResponse(requestObject);
@@ -16,7 +16,14 @@ export const handleRequest = (requestObject: RequestObject, socket: Socket) => {
 			default:
 				response = notFoundResponse(requestObject);
 		}
-		socket.write(response + CRLF);
+
+		if (typeof response === "string") {
+			socket.write(response + CRLF);
+		} else {
+			// Handle binary response
+			socket.write(response.headers);
+			socket.write(response.body);
+		}
 	} catch (error) {
 		socket.write(notFoundResponse(requestObject) + CRLF);
 	}

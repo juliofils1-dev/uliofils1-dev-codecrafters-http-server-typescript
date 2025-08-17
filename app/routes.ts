@@ -1,6 +1,7 @@
 import { CRLF, notFoundResponse } from "./constant";
 import type { RouteHandler } from "./type";
 import fs from "fs";
+import { gzipSync } from "zlib";
 
 export const getRoutes: Record<string, RouteHandler> = {
 	"": () => `HTTP/1.1 200 OK${CRLF}${CRLF}Welcome to the home page!`,
@@ -11,12 +12,21 @@ export const getRoutes: Record<string, RouteHandler> = {
 	echo: (req) => {
 		const echoStr = req.path.slice(1).join("/");
 		const acceptEncoding = req.headers["Accept-Encoding"];
-		let headers = `HTTP/1.1 200 OK${CRLF}Content-Type: text/plain${CRLF}`;
+
+		console.log("Echo route called with:", { echoStr, acceptEncoding });
+
 		if (acceptEncoding && acceptEncoding.includes("gzip")) {
-			headers += `Content-Encoding: gzip${CRLF}`;
+			console.log("Gzip compression requested, compressing:", echoStr);
+			// Compress the response with gzip
+			const compressedData = gzipSync(echoStr);
+			console.log("Compressed data length:", compressedData.length);
+			const headers = `HTTP/1.1 200 OK${CRLF}Content-Type: text/plain${CRLF}Content-Encoding: gzip${CRLF}Content-Length: ${compressedData.length}${CRLF}${CRLF}`;
+			return { headers, body: compressedData };
+		} else {
+			console.log("No gzip requested, returning uncompressed");
+			// Return uncompressed response
+			return `HTTP/1.1 200 OK${CRLF}Content-Type: text/plain${CRLF}Content-Length: ${echoStr.length}${CRLF}${CRLF}${echoStr}`;
 		}
-		headers += `Content-Length: ${echoStr.length}${CRLF}${CRLF}`;
-		return headers + echoStr;
 	},
 	files: (request) => {
 		const fileName = request.path[1];
